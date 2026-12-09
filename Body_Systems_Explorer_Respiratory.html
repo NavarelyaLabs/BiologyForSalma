@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5ff">
+  <title>Body Systems Explorer</title>
+  <style>
+    :root {
+      --ink: #25233c;
+      --muted: #77768f;
+      --paper: #fff;
+      --bg: #f6f5ff;
+      --line: #e8e6f4;
+      --lavender: #7669db;
+      --lavender-dark: #5e51c1;
+      --lavender-pale: #efedff;
+      --mint: #dff7ee;
+      --mint-ink: #24765b;
+      --peach: #fff0e8;
+      --peach-ink: #ae623c;
+      --shadow: 0 18px 50px rgba(49, 41, 106, .09);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 5% 0%, rgba(196, 189, 255, .26), transparent 30rem),
+        radial-gradient(circle at 100% 35%, rgba(167, 234, 212, .22), transparent 25rem),
+        var(--bg);
+    }
+    button { font: inherit; }
+    .page { width: min(1120px, calc(100% - 36px)); margin: 0 auto; padding: 24px 0 54px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 30px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; letter-spacing: -.03em; }
+    .brand-mark { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 15px; background: var(--lavender); color: white; box-shadow: 0 8px 18px rgba(118,105,219,.28); }
+    .brand-mark svg { width: 24px; height: 24px; }
+    .brand-name { font-size: 15px; }
+    .score-pill { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.82); color: var(--muted); font-size: 13px; font-weight: 700; }
+    .score-pill strong { color: var(--ink); font-size: 14px; }
+    .hero { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 24px; margin-bottom: 24px; }
+    .eyebrow { margin: 0 0 10px; color: var(--lavender-dark); font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { margin: 0; max-width: 700px; font-size: clamp(32px, 5vw, 52px); line-height: 1.02; letter-spacing: -.055em; }
+    .hero p:last-child { margin: 12px 0 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
+    .hero-sticker { align-self: center; display: grid; place-items: center; width: 92px; height: 92px; border: 1px solid #e4e0ff; border-radius: 28px; background: linear-gradient(145deg, #fff, #ebe8ff); color: var(--lavender); transform: rotate(5deg); }
+    .hero-sticker svg { width: 58px; height: 58px; }
+    .system-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 26px 0 20px; }
+    .system-button { display: flex; align-items: center; gap: 14px; min-height: 82px; padding: 15px 18px; border: 1px solid var(--line); border-radius: 20px; background: rgba(255,255,255,.72); color: var(--ink); text-align: left; cursor: pointer; transition: .18s ease; }
+    .system-button:hover { transform: translateY(-2px); border-color: #c9c3f5; }
+    .system-button[aria-pressed="true"] { border-color: var(--lavender); background: white; box-shadow: 0 8px 24px rgba(85,71,179,.12); }
+    .system-icon { display: grid; flex: 0 0 48px; place-items: center; width: 48px; height: 48px; border-radius: 16px; background: var(--lavender-pale); color: var(--lavender-dark); }
+    .system-button[data-system="nervous"] .system-icon { background: var(--mint); color: var(--mint-ink); }
+    .system-button[data-system="respiratory"] .system-icon { background: var(--peach); color: var(--peach-ink); }
+    .system-icon svg { width: 28px; height: 28px; }
+    .system-button strong { display: block; font-size: 15px; }
+    .system-button small { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
+    .level-control { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 15px; margin: 0 0 16px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255,255,255,.72); }
+    .level-title { color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+    .level-options { display: flex; gap: 7px; padding: 4px; border-radius: 12px; background: #f0eff7; }
+    .level-button { padding: 9px 13px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-size: 12px; font-weight: 800; cursor: pointer; transition: .15s ease; }
+    .level-button[aria-pressed="true"] { background: white; color: var(--lavender-dark); box-shadow: 0 2px 6px rgba(37,35,60,.1); }
+    .topic-card { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 24px; border-radius: 22px; background: #eae8ff; margin-bottom: 18px; }
+    .topic-card[data-system="nervous"] { background: #e2f6ee; }
+    .topic-card[data-system="respiratory"] { background: #fff0e8; }
+    .topic-text { max-width: 740px; }
+    .topic-text .eyebrow { margin-bottom: 7px; }
+    .topic-text h2 { margin: 0; font-size: 22px; letter-spacing: -.035em; }
+    .topic-text p { margin: 7px 0 0; color: #65637f; font-size: 14px; line-height: 1.55; }
+    .topic-number { flex: 0 0 auto; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px; background: rgba(255,255,255,.76); font-size: 20px; font-weight: 800; }
+    .activity-tabs { display: flex; gap: 8px; padding: 7px; overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; background: rgba(255,255,255,.65); margin-bottom: 14px; }
+    .activity-tab { flex: 1 0 auto; padding: 11px 15px; border: 0; border-radius: 11px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 750; cursor: pointer; transition: .18s ease; }
+    .activity-tab:hover { color: var(--ink); background: #f6f5ff; }
+    .activity-tab[aria-selected="true"] { background: var(--ink); color: white; box-shadow: 0 4px 10px rgba(37,35,60,.15); }
+    .activity-panel { min-height: 440px; padding: clamp(20px, 4vw, 34px); border: 1px solid var(--line); border-radius: 24px; background: var(--paper); box-shadow: var(--shadow); }
+    .activity-heading { display: flex; justify-content: space-between; align-items: start; gap: 16px; margin-bottom: 22px; }
+    .activity-heading h3 { margin: 0; font-size: 22px; letter-spacing: -.035em; }
+    .activity-heading p { margin: 7px 0 0; max-width: 600px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .step-tag { white-space: nowrap; padding: 8px 11px; border-radius: 999px; background: var(--lavender-pale); color: var(--lavender-dark); font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+    .diagram-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(220px, .75fr); gap: 20px; align-items: stretch; }
+    .diagram-card { overflow: hidden; min-height: 320px; display: grid; place-items: center; padding: 12px; border: 1px solid #eeedf5; border-radius: 20px; background: linear-gradient(150deg, #fbfaff, #f8fffc); }
+    .diagram-card svg { display: block; width: min(100%, 560px); max-height: 430px; }
+    .anatomy { fill: #e9e7f2; stroke: #cbc8df; stroke-width: 3; }
+    .anatomy-line { fill: none; stroke: #c8c5dd; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+    .organ-kidney { fill: #d98791; stroke: #b95d6c; stroke-width: 3; }
+    .organ-inner { fill: none; stroke: #f4c3c4; stroke-width: 4; stroke-linecap: round; }
+    .vessel-artery { fill: none; stroke: #e27d87; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+    .vessel-vein { fill: none; stroke: #76b8d5; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+    .ureter { fill: none; stroke: #d9aa72; stroke-width: 6; stroke-linecap: round; }
+    .bladder { fill: #e9b978; stroke: #c28a4d; stroke-width: 3; }
+    .brain { fill: #cf91db; stroke: #9c68ae; stroke-width: 3; }
+    .brain-detail { fill: none; stroke: #f0c8f1; stroke-width: 3; stroke-linecap: round; }
+    .spine { fill: none; stroke: #8c79dc; stroke-width: 10; stroke-linecap: round; }
+    .nerve { fill: none; stroke: #59b99b; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+    .airway { fill: none; stroke: #86b4c6; stroke-width: 22; stroke-linecap: round; stroke-linejoin: round; }
+    .airway-edge { fill: none; stroke: #56899d; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .lung { fill: #f2a6a0; stroke: #cf797b; stroke-width: 3; }
+    .lung-detail { fill: none; stroke: #f8d4c9; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+    .diaphragm { fill: none; stroke: #d29d6d; stroke-width: 8; stroke-linecap: round; }
+    .alveolus { fill: #f2bd84; stroke: #d88c5a; stroke-width: 2; }
+    .diagram-target { cursor: pointer; outline: none; }
+    .diagram-target .leader { fill: none; stroke: #aaa6c6; stroke-width: 2; stroke-dasharray: 4 5; }
+    .diagram-target .marker { fill: white; stroke: var(--lavender); stroke-width: 3; transition: .15s ease; }
+    .diagram-target text { fill: var(--lavender-dark); font-size: 15px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+    .diagram-target:hover .marker, .diagram-target:focus .marker, .diagram-target.selected .marker { fill: var(--lavender); stroke: var(--lavender); }
+    .diagram-target:hover text, .diagram-target:focus text, .diagram-target.selected text { fill: white; }
+    .diagram-target.correct .marker { fill: #41a77f; stroke: #41a77f; }
+    .diagram-target.correct text { fill: white; }
+    .diagram-target.incorrect .marker { fill: #e07e76; stroke: #e07e76; }
+    .diagram-target.incorrect text { fill: white; }
+    .label-side { display: flex; flex-direction: column; gap: 14px; padding: 17px; border: 1px solid #eeedf5; border-radius: 20px; background: #fcfbff; }
+    .label-side h4 { margin: 0; font-size: 14px; }
+    .label-side .hint { margin: -7px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .label-bank { display: flex; flex-wrap: wrap; gap: 8px; }
+    .term-chip { padding: 9px 11px; border: 1px solid #dedbf1; border-radius: 999px; background: white; color: #494661; font-size: 12px; font-weight: 750; cursor: pointer; transition: .15s ease; }
+    .term-chip:hover { border-color: var(--lavender); color: var(--lavender-dark); }
+    .term-chip[aria-pressed="true"] { border-color: var(--lavender); background: var(--lavender); color: white; box-shadow: 0 4px 10px rgba(118,105,219,.2); }
+    .assignment-list { display: grid; gap: 7px; margin: 1px 0 0; }
+    .assignment-row { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 12px; }
+    .assignment-row strong { color: var(--ink); font-weight: 700; }
+    .number-dot { display: grid; flex: 0 0 22px; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--lavender-pale); color: var(--lavender-dark); font-size: 11px; font-weight: 800; }
+    .diagram-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+    .status { min-height: 22px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .status.success { color: #28795c; font-weight: 700; }
+    .status.error { color: #b45149; font-weight: 700; }
+    .button-row { display: flex; gap: 8px; }
+    .primary, .secondary { min-height: 42px; padding: 10px 16px; border: 0; border-radius: 12px; font-size: 13px; font-weight: 800; cursor: pointer; transition: .15s ease; }
+    .primary { background: var(--lavender); color: white; box-shadow: 0 6px 14px rgba(118,105,219,.23); }
+    .primary:hover { background: var(--lavender-dark); transform: translateY(-1px); }
+    .primary:disabled { opacity: .46; cursor: not-allowed; transform: none; }
+    .secondary { border: 1px solid var(--line); background: white; color: var(--muted); }
+    .secondary:hover { border-color: #c9c3f5; color: var(--ink); }
+    .question-card { max-width: 760px; margin: 6px auto 0; padding: clamp(20px, 4vw, 34px); border: 1px solid #efedf7; border-radius: 20px; background: linear-gradient(145deg, #fcfbff, #f9fffc); }
+    .question-meta { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 14px; color: var(--muted); font-size: 12px; font-weight: 750; }
+    .progress-track { height: 6px; overflow: hidden; border-radius: 99px; background: #eae8f4; margin: 0 0 24px; }
+    .progress-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--lavender), #a48fe9); transition: width .3s ease; }
+    .question-text { min-height: 64px; margin: 0 0 20px; font-size: clamp(19px, 3vw, 25px); line-height: 1.35; letter-spacing: -.025em; font-weight: 760; }
+    .answer-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .answer-option { display: flex; align-items: center; gap: 11px; min-height: 58px; padding: 12px 14px; border: 1px solid #e6e3f0; border-radius: 14px; background: white; color: #4f4d66; font-size: 14px; font-weight: 650; text-align: left; cursor: pointer; transition: .15s ease; }
+    .answer-option:hover { border-color: #bcb4ef; background: #fcfbff; }
+    .answer-option[aria-pressed="true"] { border-color: var(--lavender); background: var(--lavender-pale); color: var(--lavender-dark); }
+    .answer-option.correct-answer { border-color: #69c29d; background: #eaf8f1; color: #28795c; }
+    .answer-option.wrong-answer { border-color: #e8a39b; background: #fff0ee; color: #a24943; }
+    .option-letter { display: grid; flex: 0 0 26px; place-items: center; width: 26px; height: 26px; border-radius: 9px; background: #f0eff7; color: #716e89; font-size: 11px; font-weight: 850; }
+    .answer-option[aria-pressed="true"] .option-letter { background: var(--lavender); color: white; }
+    .question-footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 20px; }
+    .explanation { min-height: 24px; max-width: 520px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .explanation.good { color: #28795c; }
+    .explanation.try { color: #a24943; }
+    .bottom-note { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 18px 0 0; color: var(--muted); font-size: 12px; }
+    .bottom-note svg { width: 16px; height: 16px; color: var(--lavender); }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 760px) {
+      .page { width: min(100% - 24px, 620px); padding-top: 16px; }
+      .hero-sticker { width: 72px; height: 72px; border-radius: 23px; }
+      .hero-sticker svg { width: 46px; height: 46px; }
+      .diagram-layout { grid-template-columns: 1fr; }
+      .diagram-card { min-height: 270px; }
+      .label-side { gap: 12px; }
+      .system-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .topbar { margin-bottom: 24px; }
+      .brand-name { font-size: 13px; }
+      .hero { grid-template-columns: 1fr auto; gap: 8px; }
+      .hero-sticker { width: 54px; height: 54px; border-radius: 18px; }
+      .hero-sticker svg { width: 36px; height: 36px; }
+      .system-picker { gap: 9px; }
+      .system-picker { grid-template-columns: 1fr; }
+      .system-button { min-height: 75px; padding: 11px; gap: 9px; border-radius: 16px; }
+      .system-icon { flex-basis: 38px; width: 38px; height: 38px; border-radius: 13px; }
+      .system-icon svg { width: 23px; height: 23px; }
+      .system-button strong { font-size: 12px; }
+      .system-button small { font-size: 10px; line-height: 1.25; }
+      .topic-card { padding: 17px; }
+      .level-control { align-items: flex-start; flex-direction: column; }
+      .level-options { width: 100%; }
+      .level-button { flex: 1; }
+      .topic-number { width: 40px; height: 40px; }
+      .activity-panel { padding: 19px 15px; border-radius: 20px; }
+      .activity-heading { flex-direction: column; }
+      .answer-options { grid-template-columns: 1fr; }
+      .question-footer, .diagram-actions { align-items: stretch; flex-direction: column; }
+      .question-footer .primary { align-self: flex-end; }
+      .diagram-actions .button-row { justify-content: flex-end; }
+      .step-tag { align-self: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.2c-2.8 3.8-6.2 7.4-6.2 11.1a6.2 6.2 0 0 0 12.4 0c0-3.7-3.4-7.3-6.2-11.1Z" stroke="currentColor" stroke-width="1.8"/><path d="M8.8 14.7c.2 1.8 1.4 2.8 3 3.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <span class="brand-name">BODY SYSTEMS LAB</span>
+      </div>
+      <div class="score-pill" aria-live="polite"><span aria-hidden="true">✦</span><span>Points</span><strong id="score">0</strong></div>
+    </header>
+
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">Learn · Explore · Play</p>
+        <h1 id="page-title">Your body is an amazing team.</h1>
+        <p>Explore three important body systems with diagrams, quick challenges, and questions.</p>
+      </div>
+      <div class="hero-sticker" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none"><path d="M32 6c-7.6 10-17 19.8-17 30.1a17 17 0 0 0 34 0C49 25.8 39.6 16 32 6Z" fill="#cfc9ff" stroke="#7669db" stroke-width="2.5"/><path d="M25 37c.5 5.2 3.7 8.3 8.7 9" stroke="#7669db" stroke-width="2.7" stroke-linecap="round"/><circle cx="46" cy="16" r="3" fill="#a9e3ce"/><path d="m14 17 1.3 3.2L18.5 21.5 15.3 22.8 14 26l-1.3-3.2-3.2-1.3 3.2-1.3L14 17Z" fill="#f1b58d"/></svg>
+      </div>
+    </section>
+
+    <div class="system-picker" role="group" aria-label="Choose a body system">
+      <button class="system-button" type="button" data-system="excretory" aria-pressed="true">
+        <span class="system-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M12.1 5.7c-4.1-1.1-7.2 2.6-7.2 7.7 0 4.7 2.5 7.6 6 7.1 2.8-.4 3.7-3 3.1-5.3-.5-2-2-2.8-1.2-5.1.5-1.5 1.1-3.6-.7-4.4Z" fill="currentColor" opacity=".8"/><path d="M19.9 5.7c4.1-1.1 7.2 2.6 7.2 7.7 0 4.7-2.5 7.6-6 7.1-2.8-.4-3.7-3-3.1-5.3.5-2 2-2.8 1.2-5.1-.5-1.5-1.1-3.6.7-4.4Z" fill="currentColor" opacity=".8"/><path d="M12 19.2c.8 3.3 1.8 5.1 4 5.1s3.2-1.8 4-5.1M16 9v14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+        <span><strong>Excretory System</strong><small>How your body removes waste</small></span>
+      </button>
+      <button class="system-button" type="button" data-system="nervous" aria-pressed="false">
+        <span class="system-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M16 4.5c-2.2-2-5.4-.7-5.5 2.2-2.8-.2-4.4 2.4-3.3 4.7-2.6 1.2-2.2 4.8.4 5.5-.8 2.9 1.5 4.8 4.2 4.2.8 2.6 3.3 3.1 4.2 1V4.5Z" fill="currentColor" opacity=".82"/><path d="M16 4.5c2.2-2 5.4-.7 5.5 2.2 2.8-.2 4.4 2.4 3.3 4.7 2.6 1.2 2.2 4.8-.4 5.5.8 2.9-1.5 4.8-4.2 4.2-.8 2.6-3.3 3.1-4.2 1V4.5ZM16 23v6m0-4-4 3m4-3 4 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span><strong>Nervous System</strong><small>How your body sends messages</small></span>
+      </button>
+      <button class="system-button" type="button" data-system="respiratory" aria-pressed="false">
+        <span class="system-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M16 5v11m0-4-4 4m4-4 4 4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 13c-2.8 1.4-5.3 5.9-5.3 10.1 0 3 2 4.7 4.4 3.7 3.1-1.3 4-5.6 4-10.6m5-3.2c2.8 1.4 5.3 5.9 5.3 10.1 0 3-2 4.7-4.4 3.7-3.1-1.3-4-5.6-4-10.6" fill="currentColor" opacity=".55" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
+        <span><strong>Respiratory System</strong><small>How your body takes in oxygen</small></span>
+      </button>
+    </div>
+
+    <div class="level-control" role="group" aria-label="Choose your study level">
+      <span class="level-title">Study level</span>
+      <div class="level-options">
+        <button class="level-button" type="button" data-level="eso" aria-pressed="true">4th ESO</button>
+        <button class="level-button" type="button" data-level="bach" aria-pressed="false">Bachillerato</button>
+      </div>
+    </div>
+
+    <section class="topic-card" id="topic-card" data-system="excretory" aria-live="polite">
+      <div class="topic-text">
+        <p class="eyebrow" id="topic-eyebrow">Body system 01</p>
+        <h2 id="topic-title">The Excretory System</h2>
+        <p id="topic-description">Your kidneys filter the blood and make urine. The urinary system carries and stores urine until it leaves the body.</p>
+      </div>
+      <div class="topic-number" aria-hidden="true" id="topic-number">01</div>
+    </section>
+
+    <nav class="activity-tabs" role="tablist" aria-label="Choose an activity">
+      <button class="activity-tab" type="button" role="tab" data-activity="label" aria-selected="true">Label the diagram</button>
+      <button class="activity-tab" type="button" role="tab" data-activity="tf" aria-selected="false">True or false</button>
+      <button class="activity-tab" type="button" role="tab" data-activity="mcq" aria-selected="false">4-option quiz</button>
+    </nav>
+
+    <main class="activity-panel" id="activity-panel" aria-live="polite"></main>
+    <p class="bottom-note"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.5 19 6v5.7c0 4.1-2.8 7.2-7 8.8-4.2-1.6-7-4.7-7-8.8V6l7-2.5Z" stroke="currentColor" stroke-width="1.7"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Take your time. Every good scientist learns by trying.</p>
+  </div>
+
+  <script>
+    const kidneyDiagram = `
+      <svg viewBox="0 0 640 520" role="img" aria-label="Illustration of the urinary system with four numbered callouts">
+        <path class="anatomy" d="M232 45c-32 19-53 53-61 91l-17 82c-4 19 7 37 25 42l18 5-17 51 9 107c3 27 24 46 51 46h160c27 0 48-19 51-46l9-107-17-51 18-5c18-5 29-23 25-42l-17-82c-8-38-29-72-61-91-49-30-137-30-186 0Z" opacity=".47"/>
+        <path class="anatomy-line" d="M237 71c-29 17-44 51-50 86m216-86c29 17 44 51 50 86M213 262c18 11 47 17 107 17s89-6 107-17"/>
+        <path class="vessel-artery" d="M320 142v197m0-121-51-12m51 12 51-12"/>
+        <path class="vessel-vein" d="M337 145v190m0-119 48-12m-48 12-48-12"/>
+        <path class="organ-kidney" d="M246 162c-28-14-55 2-58 34-3 28 11 54 34 58 22 4 35-12 29-33-4-14-13-18-9-33 3-10 15-17 4-26Z"/>
+        <path class="organ-kidney" d="M394 162c28-14 55 2 58 34 3 28-11 54-34 58-22 4-35-12-29-33 4-14 13-18 9-33-3-10-15-17-4-26Z"/>
+        <path class="organ-inner" d="M239 186c-12 9-11 29 1 38m161-38c12 9 11 29-1 38"/>
+        <path class="ureter" d="M246 246c5 31 16 55 31 79l25 42m92-121c-5 31-16 55-31 79l-25 42"/>
+        <path class="bladder" d="M298 365c-4 9-9 13-14 22-12 22-1 44 36 44s48-22 36-44c-5-9-10-13-14-22-12 7-32 7-44 0Z"/>
+        <path d="M320 431v34" stroke="#c28a4d" stroke-width="6" stroke-linecap="round"/>
+        <g class="diagram-target" data-slot="kidneys" tabindex="0" role="button" aria-label="Callout 1"><path class="leader" d="M113 126h60l48 46"/><circle class="marker" cx="82" cy="126" r="21"/><text x="82" y="126">1</text></g>
+        <g class="diagram-target" data-slot="ureters" tabindex="0" role="button" aria-label="Callout 2"><path class="leader" d="M527 252h-78l-80 60"/><circle class="marker" cx="558" cy="252" r="21"/><text x="558" y="252">2</text></g>
+        <g class="diagram-target" data-slot="bladder" tabindex="0" role="button" aria-label="Callout 3"><path class="leader" d="M110 397h85l110-22"/><circle class="marker" cx="79" cy="397" r="21"/><text x="79" y="397">3</text></g>
+        <g class="diagram-target" data-slot="urethra" tabindex="0" role="button" aria-label="Callout 4"><path class="leader" d="M526 456h-90l-109 4"/><circle class="marker" cx="557" cy="456" r="21"/><text x="557" y="456">4</text></g>
+      </svg>`;
+
+    const nervousDiagram = `
+      <svg viewBox="0 0 640 520" role="img" aria-label="Illustration of the nervous system with three numbered callouts">
+        <circle class="anatomy" cx="320" cy="86" r="53" opacity=".72"/>
+        <path class="anatomy" d="M287 137c-29 19-49 42-56 81l-17 103 29 25-14 107c-2 16 10 29 26 29h130c16 0 28-13 26-29l-14-107 29-25-17-103c-7-39-27-62-56-81Z" opacity=".42"/>
+        <path class="anatomy-line" d="M267 174 222 201l-42 107m193-134 45 27 42 107M260 344l-11 111m142-111 11 111"/>
+        <path class="brain" d="M320 46c-12-14-33-8-34 8-18-3-29 14-21 27-16 10-10 31 7 34 4 17 23 19 35 8 7 15 13 14 13 14V46Zm0 0c12-14 33-8 34 8 18-3 29 14 21 27 16 10 10 31-7 34-4 17-23 19-35 8-7 15-13 14-13 14V46Z"/>
+        <path class="brain-detail" d="M294 60c10 2 13 10 9 17m-23 6c9-1 15 5 13 13m31-37c-10 2-13 10-9 17m23 6c-9-1-15 5-13 13"/>
+        <path class="spine" d="M320 135v230"/>
+        <path class="nerve" d="M320 180 272 203l-34 3m82-26 48 23 34 3M320 228l-51 23-39 1m90-24 51 23 39 1M320 278l-47 26-45 8m92-34 47 26 45 8M320 321l-40 32-32 9m72-41 40 32 32 9M320 365l-18 51-1 39m19-90 18 51 1 39"/>
+        <circle cx="238" cy="206" r="5" fill="#59b99b"/><circle cx="402" cy="206" r="5" fill="#59b99b"/><circle cx="230" cy="252" r="5" fill="#59b99b"/><circle cx="410" cy="252" r="5" fill="#59b99b"/>
+        <g class="diagram-target" data-slot="brain" tabindex="0" role="button" aria-label="Callout 1"><path class="leader" d="M112 92h93l76 2"/><circle class="marker" cx="81" cy="92" r="21"/><text x="81" y="92">1</text></g>
+        <g class="diagram-target" data-slot="spinalCord" tabindex="0" role="button" aria-label="Callout 2"><path class="leader" d="M528 277h-92l-105 1"/><circle class="marker" cx="559" cy="277" r="21"/><text x="559" y="277">2</text></g>
+        <g class="diagram-target" data-slot="nerves" tabindex="0" role="button" aria-label="Callout 3"><path class="leader" d="M112 410h78l73-57"/><circle class="marker" cx="81" cy="410" r="21"/><text x="81" y="410">3</text></g>
+      </svg>`;
+
+    const respiratoryDiagram = `
+      <svg viewBox="0 0 640 520" role="img" aria-label="Illustration of the respiratory system with five numbered callouts">
+        <path class="anatomy" d="M256 51c-30 20-47 50-54 91l-17 84c-3 19 8 36 26 41l18 5-12 44-12 129c-2 17 10 30 27 30h176c17 0 29-13 27-30l-12-129-12-44 18-5c18-5 29-22 26-41l-17-84c-7-41-24-71-54-91-36-24-99-24-135 0Z" opacity=".38"/>
+        <path class="anatomy-line" d="M230 91c-18 25-27 56-30 91m240-91c18 25 27 56 30 91"/>
+        <path class="lung" d="M293 204c-18-14-38-11-51 8-18 26-28 73-25 119 3 39 22 63 53 64 25 1 43-16 43-42V217c-5-7-12-10-20-13Z"/>
+        <path class="lung" d="M347 204c18-14 38-11 51 8 18 26 28 73 25 119-3 39-22 63-53 64-25 1-43-16-43-42V217c5-7 12-10 20-13Z"/>
+        <path class="airway" d="M320 83v105m0 0-36 25m36-25 36 25m-36-25v22"/>
+        <path class="airway-edge" d="M320 83v105m0 0-36 25m36-25 36 25m-36-25v22"/>
+        <path d="M311 105h18m-18 13h18m-18 13h18m-18 13h18m-18 13h18m-18 13h18" stroke="#d7edf0" stroke-width="3" stroke-linecap="round"/>
+        <path class="lung-detail" d="M284 213 270 245l-10 33m60-55-15 44-25 29m76-83 15 32 10 33m-60-55 15 44 25 29m-65-32-14 42m87-42 14 42"/>
+        <path class="diaphragm" d="M205 398c55 32 175 32 230 0"/>
+        <path d="M363 244c35 18 55 35 73 52" fill="none" stroke="#a8a2c2" stroke-width="2" stroke-dasharray="5 5"/>
+        <circle cx="489" cy="329" r="70" fill="#fffaf4" stroke="#ddd7e8" stroke-width="3"/>
+        <path d="M431 328c17-1 27-8 39-16" fill="none" stroke="#86b4c6" stroke-width="8" stroke-linecap="round"/>
+        <path d="M466 312c9-3 15-1 21 3m-21 1c8 2 13 6 16 13m-16-13c-4-7-3-13 1-19" fill="none" stroke="#d88c5a" stroke-width="4" stroke-linecap="round"/>
+        <circle class="alveolus" cx="489" cy="306" r="10"/><circle class="alveolus" cx="506" cy="315" r="10"/><circle class="alveolus" cx="502" cy="334" r="10"/><circle class="alveolus" cx="484" cy="337" r="10"/><circle class="alveolus" cx="477" cy="320" r="9"/><circle class="alveolus" cx="495" cy="323" r="10"/>
+        <g class="diagram-target" data-slot="trachea" tabindex="0" role="button" aria-label="Callout 1"><path class="leader" d="M112 92h82l105 17"/><circle class="marker" cx="81" cy="92" r="21"/><text x="81" y="92">1</text></g>
+        <g class="diagram-target" data-slot="bronchi" tabindex="0" role="button" aria-label="Callout 2"><path class="leader" d="M528 175h-82l-108 30"/><circle class="marker" cx="559" cy="175" r="21"/><text x="559" y="175">2</text></g>
+        <g class="diagram-target" data-slot="lungs" tabindex="0" role="button" aria-label="Callout 3"><path class="leader" d="M112 286h62l55 8"/><circle class="marker" cx="81" cy="286" r="21"/><text x="81" y="286">3</text></g>
+        <g class="diagram-target" data-slot="diaphragm" tabindex="0" role="button" aria-label="Callout 4"><path class="leader" d="M528 414h-52l-47-16"/><circle class="marker" cx="559" cy="414" r="21"/><text x="559" y="414">4</text></g>
+        <g class="diagram-target advanced-target" data-slot="alveoli" tabindex="0" role="button" aria-label="Callout 5"><path class="leader" d="M528 319h31"/><circle class="marker" cx="559" cy="319" r="21"/><text x="559" y="319">5</text></g>
+      </svg>`;
+
+    const systems = {
+      excretory: {
+        number: "01",
+        title: "The Excretory System",
+        description: "Your kidneys filter the blood and make urine. The urinary system carries and stores urine until it leaves the body.",
+        levelDescriptions: {
+          eso: "Your kidneys filter the blood and make urine. The urinary system carries and stores urine until it leaves the body.",
+          bach: "Follow the nephron from glomerular filtration to selective reabsorption, and explore how the kidneys regulate water and ion balance."
+        },
+        terms: ["Kidneys", "Ureters", "Urinary bladder", "Urethra"],
+        slots: [
+          { id: "kidneys", label: "Kidneys", number: 1 },
+          { id: "ureters", label: "Ureters", number: 2 },
+          { id: "bladder", label: "Urinary bladder", number: 3 },
+          { id: "urethra", label: "Urethra", number: 4 }
+        ],
+        diagram: kidneyDiagram,
+        tf: [
+          { q: "The kidneys filter waste and extra water from the blood.", a: true, why: "The kidneys clean the blood and make urine from waste and extra water." },
+          { q: "Urine travels from the bladder to the kidneys through the ureters.", a: false, why: "Ureters carry urine from the kidneys down to the bladder." },
+          { q: "The urinary bladder stores urine before it leaves the body.", a: true, why: "The bladder is a stretchy storage organ for urine." },
+          { q: "The urethra carries urine out of the body.", a: true, why: "Urine leaves the body through the urethra." },
+          { q: "The kidneys are part of the digestive system.", a: false, why: "The kidneys are part of the urinary system, which is often studied as part of excretion." }
+        ],
+        mcq: [
+          { q: "Which organs filter the blood to make urine?", options: ["Lungs", "Kidneys", "Stomach", "Heart"], a: 1, why: "The kidneys filter waste and extra water from the blood." },
+          { q: "Which tubes carry urine from the kidneys to the bladder?", options: ["Ureters", "Urethra", "Arteries", "Nerves"], a: 0, why: "The two ureters connect the kidneys to the bladder." },
+          { q: "Where is urine stored before leaving the body?", options: ["In the liver", "In the urethra", "In the urinary bladder", "In the lungs"], a: 2, why: "The urinary bladder stores urine until you go to the bathroom." },
+          { q: "Which structure carries urine out of the body?", options: ["Ureter", "Urethra", "Kidney", "Spinal cord"], a: 1, why: "The urethra is the final passageway for urine." },
+          { q: "What is one job of the urinary system?", options: ["Pump blood around the body", "Break food into nutrients", "Remove some wastes from the blood", "Send electrical messages"], a: 2, why: "The urinary system helps remove wastes and extra water from the blood." }
+        ],
+        levels: {
+          bach: {
+            tf: [
+              { q: "Ultrafiltration takes place in the glomerulus and Bowman's capsule.", a: true, why: "High pressure in the glomerulus filters small molecules from the blood into Bowman's capsule." },
+              { q: "In a healthy person, filtered glucose is reabsorbed into the blood, mainly in the proximal convoluted tubule.", a: true, why: "Selective reabsorption returns filtered glucose from the nephron to the blood." },
+              { q: "ADH causes the collecting ducts to become less permeable to water.", a: false, why: "ADH increases collecting-duct permeability, so more water can be reabsorbed into the blood." },
+              { q: "Urea is formed in the liver when excess amino acids are processed.", a: true, why: "The liver converts toxic ammonia from amino-acid breakdown into urea, which the kidneys excrete." },
+              { q: "Selective reabsorption returns all substances in the filtrate to the blood.", a: false, why: "Useful substances and needed water are reabsorbed; wastes and excess ions remain for excretion." }
+            ],
+            mcq: [
+              { q: "Where does ultrafiltration begin in a nephron?", options: ["Collecting duct", "Glomerulus into Bowman's capsule", "Loop of Henle", "Ureter"], a: 1, why: "Blood pressure forces small molecules from glomerular capillaries into Bowman's capsule." },
+              { q: "Which hormone increases water reabsorption in the collecting ducts?", options: ["Insulin", "Adrenaline", "ADH", "Thyroxine"], a: 2, why: "ADH makes the collecting ducts more permeable to water." },
+              { q: "What is the main nitrogenous waste excreted in human urine?", options: ["Glucose", "Urea", "Oxygen", "Starch"], a: 1, why: "The liver produces urea from excess amino acids, and the kidneys remove it from the blood." },
+              { q: "What is selective reabsorption?", options: ["Movement of useful substances from filtrate back into blood", "Movement of urine into the bladder", "Filtration of blood in the lungs", "Breakdown of proteins in the stomach"], a: 0, why: "The nephron returns needed substances such as glucose, ions and water to the blood." },
+              { q: "If blood water content falls, what response helps conserve water?", options: ["Less ADH is released", "More ADH is released", "The kidneys stop filtering", "More glucose is excreted"], a: 1, why: "More ADH increases water reabsorption, helping produce a smaller volume of concentrated urine." }
+            ]
+          }
+        },
+        sourceReview: {
+          tf: [
+            { q: "Undigested material is eliminated mainly through the large intestine.", a: true, why: "The notes identify the large intestine as the route for undigested material." },
+            { q: "The body removes waste gases through the urinary system alone.", a: false, why: "The circulatory and respiratory systems work together to remove waste gases." },
+            { q: "Sweat can carry some salts out of the body.", a: true, why: "The skin removes some salts when a person sweats." },
+            { q: "The urinary system removes wastes from the blood and helps control blood volume by removing excess water.", a: true, why: "The kidneys remove cell wastes and excess water from the blood." },
+            { q: "If wastes are not eliminated, they can build up and damage organs.", a: true, why: "The notes explain that accumulated wastes can become toxic to body cells." },
+            { q: "Blood enters the kidneys through the renal vein and leaves through the renal artery.", a: false, why: "Blood enters through the renal artery and leaves through the renal vein." },
+            { q: "The kidneys are two bean-shaped organs with a large blood supply that gives them a red-brown colour.", a: true, why: "The kidney notes describe two bean-shaped kidneys and link their red-brown colour to their abundant blood supply." },
+            { q: "Each kidney contains about one million nephrons.", a: true, why: "The notes describe roughly one million tiny filtering units in each kidney." },
+            { q: "A nephron filters blood, reabsorbs needed substances and excretes the rest as urine.", a: true, why: "That is the chief function of a nephron described in the notes." },
+            { q: "Nephrons help regulate blood volume, pressure, electrolytes, metabolites and blood pH.", a: true, why: "The notes list all of these as nephron functions." },
+            { q: "Nephron function is regulated in part by hormones from the endocrine system.", a: true, why: "The notes say these vital functions are regulated by the endocrine system through hormones." },
+            { q: "The urinary bladder is an elastic, muscular organ that stores urine.", a: true, why: "The bladder holds urine until it leaves the body." },
+            { q: "The urethra carries urine from each kidney to the bladder.", a: false, why: "The ureters carry urine from the kidneys to the bladder; the urethra carries it outside the body." },
+            { q: "The renal pelvis collects urine in the kidney and leads towards the ureter.", a: true, why: "Urine drains from the collecting system into the renal pelvis and then the ureter." },
+            { q: "The glomerulus filters small substances from blood into Bowman's capsule.", a: true, why: "This is the first filtration step shown in the nephron diagrams." },
+            { q: "Fluid filtered into Bowman's capsule then moves into a narrow tubule.", a: true, why: "The notes describe the filtered liquid being squeezed from the cup-like capsule into the tubule." },
+            { q: "During filtration, blood cells normally pass into the nephron tubule with water and salts.", a: false, why: "The filtrate contains small molecules; blood cells remain in the capillaries." },
+            { q: "Capillaries around the nephron tubule return much of the water, sugar and salts to the blood.", a: true, why: "This return of useful substances is selective reabsorption." },
+            { q: "After reabsorption, purified blood returns to the main circulatory system.", a: true, why: "The kidney filtration sequence shows purified blood returning to the circulation." },
+            { q: "Urine contains excess water, salts and wastes that were not reabsorbed.", a: true, why: "The remaining fluid flows into collecting tubules and becomes urine." }
+          ],
+          mcq: [
+            { q: "Which organ is mainly responsible for eliminating undigested material?", options: ["Large intestine", "Kidney", "Lung", "Urinary bladder"], a: 0, why: "The notes distinguish the large intestine's removal of undigested material from urinary excretion." },
+            { q: "Which systems work together to remove waste gases?", options: ["Digestive and urinary", "Circulatory and respiratory", "Nervous and skeletal", "Urinary and reproductive"], a: 1, why: "The blood carries waste gases to the respiratory system, which removes them." },
+            { q: "Which statement best describes the excretory system?", options: ["Several body systems work together to remove different wastes", "Only the kidneys remove any kind of waste", "The nervous system stores all body wastes", "The lungs remove undigested food"], a: 0, why: "The notes group the digestive, respiratory, skin and urinary routes as cooperating ways to eliminate wastes." },
+            { q: "How can some salts leave the body through the skin?", options: ["In sweat", "In saliva only", "In tears only", "Through the urethra"], a: 0, why: "Sweating removes some salts from the body." },
+            { q: "Which set contains structures that belong to the urinary system?", options: ["Kidneys, ureters, bladder and urethra", "Heart, lungs, pancreas and liver", "Stomach, gallbladder, uterus and lungs", "Aorta, heart, pancreas and bladder"], a: 0, why: "The urinary system includes the kidneys, ureters, urinary bladder and urethra; nephrons are the kidney's filtering units." },
+            { q: "What may happen if the kidneys stop removing wastes properly?", options: ["Wastes can build up and poison body cells", "The lungs stop moving air", "The bladder makes blood cells", "The stomach stops digesting all food"], a: 0, why: "The notes warn that unremoved wastes can build up and act like a poison in body cells." },
+            { q: "Which sequence shows the route urine takes to leave the body?", options: ["Kidney → ureter → bladder → urethra", "Bladder → ureter → kidney → urethra", "Kidney → urethra → bladder → ureter", "Urethra → kidney → bladder → ureter"], a: 0, why: "Urine travels from each kidney through a ureter to the bladder, then exits through the urethra." },
+            { q: "What is the urinary bladder's main job?", options: ["Filter blood", "Store urine until release", "Make urine from glucose", "Carry blood away from the kidney"], a: 1, why: "The bladder is an elastic, muscular storage organ." },
+            { q: "Which blood vessels carry blood into and out of a kidney?", options: ["Renal artery in; renal vein out", "Renal vein in; renal artery out", "Ureter in; urethra out", "Aorta in; ureter out"], a: 0, why: "Blood enters through a renal artery and leaves through a renal vein." },
+            { q: "Which large artery supplies blood to the kidneys?", options: ["Aorta", "Inferior vena cava", "Ureter", "Urethra"], a: 0, why: "The renal arteries branch from the aorta and bring blood to the kidneys." },
+            { q: "Which large vein receives blood leaving the renal veins?", options: ["Inferior vena cava", "Aorta", "Renal pelvis", "Ureter"], a: 0, why: "The renal veins return blood to the inferior vena cava." },
+            { q: "Where does blood from the renal veins drain on its way back to the heart?", options: ["Inferior vena cava", "Renal pelvis", "Collecting duct", "Urinary bladder"], a: 0, why: "The renal veins drain into the inferior vena cava." },
+            { q: "Which gland is shown sitting above a kidney but is not a urinary-system structure?", options: ["Adrenal gland", "Renal pelvis", "Ureter", "Urethra"], a: 0, why: "The adrenal gland sits above the kidney; the urinary-system parts include the kidneys, ureters, bladder and urethra." },
+            { q: "In which kidney region are renal pyramids located?", options: ["Renal medulla", "Bladder wall", "Urethra", "Renal artery"], a: 0, why: "The kidney diagram labels the renal pyramids within the renal medulla." },
+            { q: "Which labelled region forms the outer part of the kidney?", options: ["Renal cortex", "Renal medulla", "Renal pelvis", "Minor calyx"], a: 0, why: "The kidney diagram labels the outer kidney region as the renal cortex." },
+            { q: "Which nephron structures form the loop that descends into the medulla and then rises?", options: ["Descending and ascending limbs of the loop of Henle", "Renal artery and renal vein", "Ureter and urethra", "Bronchus and bronchiole"], a: 0, why: "The nephron diagram labels the descending limb, loop of Henle and ascending limb." },
+            { q: "Where does the collecting duct carry fluid from the nephron?", options: ["Towards a minor calyx", "Into the renal artery", "Into the aorta", "Back into Bowman's capsule"], a: 0, why: "The diagram shows collecting ducts carrying fluid towards a minor calyx in the kidney." },
+            { q: "What is the opening of a ureter into the bladder?", options: ["The ureter opening in the bladder wall", "The glomerulus", "The renal artery", "The loop of Henle"], a: 0, why: "The urinary-system diagram labels the opening where a ureter enters the bladder wall." },
+            { q: "What does the renal pelvis do?", options: ["Collects urine and channels it towards the ureter", "Stores urine outside the body", "Filters air in the lungs", "Carries nerve impulses"], a: 0, why: "The renal pelvis receives urine from the kidney's collecting system before it enters the ureter." },
+            { q: "About how many nephrons are found in one kidney, according to the notes?", options: ["One hundred", "One thousand", "One million", "One billion"], a: 2, why: "The notes give an approximate count of one million nephrons per kidney." },
+            { q: "Which description best matches a nephron?", options: ["A cup-like filter connected to a tubule", "A muscular tube from bladder to outside", "A blood vessel that carries urine", "A gland above the lungs"], a: 0, why: "The notes describe each nephron as having a cup-like structure and a tubule." },
+            { q: "Where does the first filtration of blood take place?", options: ["At the glomerulus into Bowman's capsule", "In the ureter", "Inside the bladder wall", "In the urethra"], a: 0, why: "Water and small dissolved substances pass from glomerular capillaries into Bowman's capsule." },
+            { q: "Which substances are shown entering the nephron filtrate during the first filtration?", options: ["Water, sugar, salts and wastes", "Only red blood cells", "Only oxygen and carbon dioxide", "Only proteins and platelets"], a: 0, why: "The slide lists water, sugar, salt and wastes in the filtrate." },
+            { q: "What is selective reabsorption?", options: ["Returning needed substances from the tubule to the blood", "Moving urine from the bladder to the kidney", "Filtering air through the nasal cavity", "Breaking down wastes in the ureter"], a: 0, why: "Capillaries around the tubule return much of the water, sugar and salts to the blood." },
+            { q: "Which structures surround nephron tubules and take up useful substances?", options: ["Peritubular capillaries", "Bronchioles", "Vocal cords", "Ureters"], a: 0, why: "Peritubular capillaries surround the tubule and receive reabsorbed substances." },
+            { q: "What remains in urine after reabsorption?", options: ["Excess water, salts and other wastes", "All blood cells and all glucose", "Only oxygen", "Only nutrients needed by cells"], a: 0, why: "The remaining fluid is waste water containing excess water, salts and wastes." },
+            { q: "Which nitrogen-containing waste is labelled in the nephron filtration diagram?", options: ["Urea", "Oxygen", "Starch", "Haemoglobin"], a: 0, why: "The diagram shows urea as a waste that is removed in urine." },
+            { q: "Which list includes regulatory roles of the kidneys described in the notes?", options: ["Blood volume and pressure, electrolytes and blood pH", "Hearing, vision and balance", "Body movement and speech only", "Digestion of proteins and fats"], a: 0, why: "The notes list regulation of blood volume, pressure, electrolytes, metabolites and pH." },
+            { q: "Which system helps regulate nephron activity through hormones?", options: ["Endocrine system", "Skeletal system", "Respiratory system only", "Digestive system only"], a: 0, why: "The notes state that hormones of the endocrine system regulate nephron functions." }
+          ]
+        }
+      },
+      nervous: {
+        number: "02",
+        title: "The Nervous System",
+        description: "Your nervous system receives information, helps you think and move, and sends messages between your brain and the rest of your body.",
+        levelDescriptions: {
+          eso: "Your nervous system receives information, helps you think and move, and sends messages between your brain and the rest of your body.",
+          bach: "Explore how action potentials travel along neurones and how neurotransmitters carry signals across synapses."
+        },
+        terms: ["Brain", "Spinal cord", "Peripheral nerves"],
+        slots: [
+          { id: "brain", label: "Brain", number: 1 },
+          { id: "spinalCord", label: "Spinal cord", number: 2 },
+          { id: "nerves", label: "Peripheral nerves", number: 3 }
+        ],
+        diagram: nervousDiagram,
+        tf: [
+          { q: "The brain helps process information from the senses.", a: true, why: "The brain receives and processes information from inside and outside the body." },
+          { q: "The spinal cord connects the brain with many nerves in the body.", a: true, why: "The spinal cord carries messages between the brain and the body." },
+          { q: "Nerves carry messages around the body.", a: true, why: "Nerves carry signals to and from the brain and spinal cord." },
+          { q: "The nervous system is only used when you are asleep.", a: false, why: "The nervous system works all the time, including when you are awake and asleep." },
+          { q: "A quick reflex can happen before you are fully aware of it.", a: true, why: "Some reflexes use a fast pathway through the spinal cord to help protect you." }
+        ],
+        mcq: [
+          { q: "Which organ is the main control centre of the nervous system?", options: ["Brain", "Kidney", "Lung", "Bladder"], a: 0, why: "The brain processes information and helps coordinate many body activities." },
+          { q: "What is the spinal cord's important job?", options: ["Store urine", "Connect the brain with nerves in the body", "Filter the blood", "Digest food"], a: 1, why: "The spinal cord carries messages between the brain and much of the body." },
+          { q: "What do peripheral nerves do?", options: ["Carry messages between the body and central nervous system", "Make urine", "Pump blood", "Protect the lungs"], a: 0, why: "Peripheral nerves connect the brain and spinal cord with the rest of the body." },
+          { q: "Which sense organ detects sound?", options: ["Skin", "Eye", "Ear", "Tongue"], a: 2, why: "The ears detect sound and send information to the brain." },
+          { q: "What is a reflex?", options: ["A slow, planned movement", "A quick, automatic response", "A type of kidney", "A message stored in the bladder"], a: 1, why: "A reflex is a quick, automatic response to a stimulus." }
+        ],
+        levels: {
+          bach: {
+            tf: [
+              { q: "A neurone's resting membrane potential is maintained partly by ion gradients across its membrane.", a: true, why: "Unequal ion distributions and selective membrane permeability help maintain the resting potential." },
+              { q: "An action potential is an all-or-nothing event once threshold is reached.", a: true, why: "A stimulus must reach threshold to trigger a full action potential." },
+              { q: "Neurotransmitters cross the synaptic cleft by travelling along the axon of the next neurone.", a: false, why: "Neurotransmitters diffuse across the synaptic cleft and bind to receptors on the next cell." },
+              { q: "Myelin can increase the speed of impulse conduction along an axon.", a: true, why: "In myelinated axons, the impulse appears to jump between nodes of Ranvier." },
+              { q: "The central nervous system consists of the brain and spinal cord.", a: true, why: "The brain and spinal cord form the central nervous system; nerves outside them are peripheral." }
+            ],
+            mcq: [
+              { q: "What happens when a neurone reaches the threshold for an action potential?", options: ["A full action potential is triggered", "The membrane becomes permanently inactive", "The synapse disappears", "The axon stops conducting"], a: 0, why: "An action potential is an all-or-nothing response once threshold is reached." },
+              { q: "What carries a chemical signal across a typical synapse?", options: ["Red blood cells", "Neurotransmitters", "Urea", "Alveoli"], a: 1, why: "Neurotransmitters are released from one cell and diffuse across the synaptic cleft." },
+              { q: "What is the role of myelin around an axon?", options: ["Slow down every impulse", "Insulate the axon and support faster conduction", "Make urine", "Release oxygen into the blood"], a: 1, why: "Myelin insulates the axon and enables rapid saltatory conduction between nodes." },
+              { q: "Where are neurotransmitters released from in a chemical synapse?", options: ["The presynaptic terminal", "The nucleus of a red blood cell", "The kidney capsule", "The diaphragm"], a: 0, why: "Vesicles in the presynaptic terminal release neurotransmitter into the synaptic cleft." },
+              { q: "Which sequence best describes a simple reflex arc?", options: ["Effector → receptor → motor neurone → sensory neurone", "Receptor → sensory neurone → relay neurone → motor neurone → effector", "Brain → kidney → receptor → lung", "Stimulus → hormone → ureter → muscle"], a: 1, why: "A reflex arc carries a signal from a receptor through neurones to an effector." }
+            ]
+          }
+        }
+      },
+      respiratory: {
+        number: "03",
+        title: "The Respiratory System",
+        description: "The respiratory system brings oxygen into the body and removes carbon dioxide. Air travels through the airways to the lungs.",
+        levelDescriptions: {
+          eso: "Follow air from the trachea into the lungs, and see how breathing brings oxygen in and removes carbon dioxide.",
+          bach: "Study ventilation, alveolar gas exchange, diffusion gradients, haemoglobin transport and the regulation of breathing."
+        },
+        terms: ["Trachea", "Bronchi", "Lungs", "Diaphragm"],
+        slots: [
+          { id: "trachea", label: "Trachea", number: 1 },
+          { id: "bronchi", label: "Bronchi", number: 2 },
+          { id: "lungs", label: "Lungs", number: 3 },
+          { id: "diaphragm", label: "Diaphragm", number: 4 }
+        ],
+        labelLevels: {
+          bach: {
+            terms: ["Trachea", "Bronchi", "Lungs", "Diaphragm", "Alveoli"],
+            slots: [
+              { id: "trachea", label: "Trachea", number: 1 },
+              { id: "bronchi", label: "Bronchi", number: 2 },
+              { id: "lungs", label: "Lungs", number: 3 },
+              { id: "diaphragm", label: "Diaphragm", number: 4 },
+              { id: "alveoli", label: "Alveoli", number: 5 }
+            ]
+          }
+        },
+        diagram: respiratoryDiagram,
+        tf: [
+          { q: "The trachea carries air towards the bronchi.", a: true, why: "The trachea divides into two bronchi, one leading to each lung." },
+          { q: "The alveoli are tiny air sacs where oxygen enters the blood.", a: true, why: "Alveoli have thin walls and are surrounded by capillaries, allowing gas exchange." },
+          { q: "When you breathe in, the diaphragm contracts and moves down.", a: true, why: "The contracting diaphragm flattens, increasing chest volume as you inhale." },
+          { q: "Carbon dioxide moves from the blood into the alveoli to be breathed out.", a: true, why: "Carbon dioxide diffuses from the blood into the alveoli and leaves during exhalation." },
+          { q: "The lungs use the diaphragm to pump blood around the body.", a: false, why: "The diaphragm helps ventilation; the heart pumps blood around the body." }
+        ],
+        mcq: [
+          { q: "Where does gas exchange take place in the lungs?", options: ["Trachea", "Alveoli", "Diaphragm", "Bronchi"], a: 1, why: "Oxygen and carbon dioxide move between alveoli and surrounding capillaries." },
+          { q: "What happens to the diaphragm during inhalation?", options: ["It contracts and flattens", "It relaxes and rises", "It closes the trachea", "It fills with air"], a: 0, why: "The diaphragm contracts and moves down, helping air enter the lungs." },
+          { q: "Which tubes branch from the trachea and enter the lungs?", options: ["Ureters", "Bronchi", "Nephrons", "Synapses"], a: 1, why: "The trachea divides into the two bronchi." },
+          { q: "Which gas moves from the alveoli into the blood?", options: ["Nitrogen", "Carbon dioxide", "Oxygen", "Water vapour only"], a: 2, why: "Oxygen diffuses from the air in the alveoli into the blood." },
+          { q: "What is the main role of the respiratory system?", options: ["Exchange oxygen and carbon dioxide", "Filter urea from blood", "Send nerve impulses", "Digest proteins"], a: 0, why: "The respiratory system brings oxygen into the body and removes carbon dioxide." }
+        ],
+        levels: {
+          bach: {
+            tf: [
+              { q: "Oxygen diffuses from the alveolar air into the blood down a partial-pressure gradient.", a: true, why: "The oxygen partial pressure is higher in alveolar air than in deoxygenated blood entering lung capillaries." },
+              { q: "During quiet inhalation, the diaphragm relaxes and thoracic volume increases.", a: false, why: "The diaphragm contracts and flattens, increasing thoracic volume and lowering pressure." },
+              { q: "Surfactant helps reduce surface tension in the alveoli.", a: true, why: "Surfactant lowers surface tension and helps prevent alveoli from collapsing." },
+              { q: "Most oxygen in the blood is transported bound to haemoglobin.", a: true, why: "Most oxygen binds reversibly to haemoglobin in red blood cells." },
+              { q: "Most carbon dioxide is transported in blood as bicarbonate ions.", a: true, why: "Most carbon dioxide is converted into bicarbonate ions, mainly within red blood cells, and carried in plasma." }
+            ],
+            mcq: [
+              { q: "Which change occurs during inhalation?", options: ["Thoracic volume decreases and pressure rises", "Thoracic volume increases and pressure falls", "The diaphragm relaxes and rises", "Alveolar pressure remains higher than atmospheric pressure"], a: 1, why: "Muscle contraction increases thoracic volume, lowering pressure so air flows into the lungs." },
+              { q: "What is the main advantage of the alveoli's very large surface area?", options: ["It increases the rate of gas diffusion", "It stops blood from flowing", "It warms the kidneys", "It prevents ventilation"], a: 0, why: "A large surface area allows more oxygen and carbon dioxide to diffuse per unit time." },
+              { q: "How is most oxygen transported from the lungs to body tissues?", options: ["Dissolved freely in plasma", "Attached to haemoglobin", "As bicarbonate ions", "Inside platelets"], a: 1, why: "Most oxygen is carried reversibly bound to haemoglobin in red blood cells." },
+              { q: "In which form is most carbon dioxide transported in the blood?", options: ["Bicarbonate ions", "Oxyhaemoglobin", "Glucose", "Nitrogen gas"], a: 0, why: "Most carbon dioxide is converted to bicarbonate ions for transport in plasma." },
+              { q: "What does surfactant do in the alveoli?", options: ["Raises surface tension", "Reduces surface tension and helps keep alveoli open", "Carries oxygen on haemoglobin", "Contracts the diaphragm"], a: 1, why: "Surfactant reduces surface tension, making alveoli less likely to collapse." }
+            ]
+          }
+        },
+        sourceReview: {
+          tf: [
+            { q: "Breathing is the movement of the chest that brings air into the lungs and removes waste gases.", a: true, why: "The notes define breathing as movement of air into and out of the lungs." },
+            { q: "Breathing and cellular respiration mean exactly the same thing.", a: false, why: "Breathing moves air; cellular respiration is a chemical process in cells that releases energy from glucose." },
+            { q: "Oxygen moves from the lungs into the blood by diffusion.", a: true, why: "Oxygen diffuses from the air in the lungs into the circulatory system." },
+            { q: "Blood carries oxygen to individual cells, while digested food supplies glucose.", a: true, why: "The notes describe oxygen and glucose being delivered to the same cells for cellular respiration." },
+            { q: "Cellular respiration uses oxygen and glucose to release energy.", a: true, why: "The notes show glucose reacting with oxygen to produce carbon dioxide, water and energy." },
+            { q: "Air can enter the body through the nasal cavity or the mouth.", a: true, why: "The notes identify both the nose and mouth as entry routes for air." },
+            { q: "Fine hairs inside the nostrils help trap dust from the air.", a: true, why: "Nasal hairs help filter particles from incoming air." },
+            { q: "The nasal cavity warms and moistens incoming air, and mucus traps dust and pollen.", a: true, why: "These are protective functions of the nasal cavity described in the notes." },
+            { q: "The pharynx is a passageway shared by air, food and liquid.", a: true, why: "Air, food and liquid pass through the pharynx." },
+            { q: "When you swallow, the epiglottis folds down to help keep food and liquid out of the airway.", a: true, why: "The epiglottis is a flap that helps protect the airway during swallowing." },
+            { q: "The vocal cords are attached in the larynx.", a: true, why: "The notes identify the larynx as the location of the vocal cords." },
+            { q: "C-shaped rings help prevent the trachea from collapsing.", a: true, why: "Cartilage rings support the trachea and keep the airway open." },
+            { q: "The bronchi branch into smaller tubes called bronchioles.", a: true, why: "Each bronchus branches repeatedly into smaller bronchioles." },
+            { q: "Alveoli are clusters of tiny sacs at the ends of bronchioles, surrounded by capillaries.", a: true, why: "The alveoli and their capillary network form the gas-exchange surface." },
+            { q: "Oxygen and carbon dioxide move between alveoli and capillaries by diffusion.", a: true, why: "The notes identify diffusion as the process of gas exchange." },
+            { q: "Alveolar and capillary walls are about one cell thick, which supports gas exchange.", a: true, why: "Very thin walls shorten the distance gases must diffuse." }
+          ],
+          mcq: [
+            { q: "Which statement best describes breathing?", options: ["Movement of air into and out of the lungs", "Release of energy inside every cell", "Filtering blood in the kidneys", "Movement of food through the intestine"], a: 0, why: "Breathing is the chest movement that moves air into and out of the lungs." },
+            { q: "What is cellular respiration?", options: ["A chemical process that releases energy from glucose", "The movement of air through the trachea", "The filtering of blood in a nephron", "The movement of the diaphragm only"], a: 0, why: "Cells use oxygen to release energy from glucose during cellular respiration." },
+            { q: "Which equation represents cellular respiration as shown in the notes?", options: ["Glucose + oxygen → carbon dioxide + water + energy", "Carbon dioxide + water → glucose + urea", "Oxygen + urea → glucose + salt", "Water + salt → oxygen + protein"], a: 0, why: "The notes show glucose reacting with oxygen to produce carbon dioxide, water and energy." },
+            { q: "How does oxygen pass from the lungs into the circulatory system?", options: ["Diffusion", "Active transport through the ureters", "Digestion", "Filtration in the bladder"], a: 0, why: "Oxygen diffuses from the lungs into the blood." },
+            { q: "Which route correctly follows air from the nose towards the gas-exchange surfaces?", options: ["Nasal cavity → pharynx → larynx → trachea → bronchi → bronchioles → alveoli", "Nasal cavity → ureter → bladder → alveoli", "Mouth → oesophagus → stomach → bronchi", "Trachea → pharynx → larynx → kidneys"], a: 0, why: "Air passes through the upper airways, trachea, bronchi and bronchioles before reaching alveoli." },
+            { q: "What do fine hairs inside the nostrils help do?", options: ["Trap dust", "Make vocal sounds", "Exchange oxygen with blood", "Keep the trachea open"], a: 0, why: "Nasal hairs trap some dust in incoming air." },
+            { q: "What role does mucus play in the nasal cavity?", options: ["Traps dust, pollen and other particles", "Carries oxygen in red blood cells", "Moves urine to the bladder", "Makes the vocal cords vibrate"], a: 0, why: "Mucus traps dust, pollen and other materials." },
+            { q: "Which passageway is shared by air, food and liquid?", options: ["Pharynx", "Trachea", "Bronchiole", "Alveolus"], a: 0, why: "The pharynx is a shared passageway for air, food and liquid." },
+            { q: "What happens to the epiglottis when you swallow?", options: ["It folds down to help cover the airway", "It opens the alveoli", "It carries air into the bronchi", "It contracts the diaphragm"], a: 0, why: "The epiglottis helps prevent swallowed food and liquid from entering the airway." },
+            { q: "Where are the vocal cords attached?", options: ["Larynx", "Pharynx", "Bronchiole", "Diaphragm"], a: 0, why: "The vocal cords are attached in the larynx." },
+            { q: "What helps keep the trachea from collapsing?", options: ["C-shaped cartilage rings", "Alveolar capillaries", "Vocal cords", "Nasal hairs"], a: 0, why: "Strong C-shaped rings support the trachea." },
+            { q: "What are bronchioles?", options: ["Smaller branches of the bronchi", "Muscles below the lungs", "Blood vessels around the kidney", "Flaps in the pharynx"], a: 0, why: "The bronchi branch into progressively smaller bronchioles." },
+            { q: "Where are alveoli found?", options: ["In clusters at the ends of bronchioles", "Inside the larynx", "Along the trachea", "In the pharynx"], a: 0, why: "Alveoli are tiny sacs at the ends of bronchioles." },
+            { q: "Which blood vessels form a close network around the alveoli?", options: ["Capillaries", "Ureters", "Renal arteries", "Bronchi"], a: 0, why: "Capillaries surround the alveoli like a net, allowing gas exchange." },
+            { q: "What does diffusion allow at the alveoli?", options: ["Oxygen and carbon dioxide to move between air and blood", "Food to pass into the stomach", "Urine to enter the bladder", "Nerve impulses to cross a synapse"], a: 0, why: "Oxygen diffuses into the blood and carbon dioxide diffuses into the alveoli." },
+            { q: "Why do thin alveolar and capillary walls help gas exchange?", options: ["Gases have only a short distance to diffuse", "They stop blood from reaching the lungs", "They make the trachea rigid", "They store oxygen for several days"], a: 0, why: "Walls only one cell thick provide a short diffusion distance." },
+            { q: "Which two gases are exchanged between the alveoli and capillaries?", options: ["Oxygen and carbon dioxide", "Nitrogen and urea", "Glucose and salt", "Hydrogen and starch"], a: 0, why: "Oxygen enters the blood while carbon dioxide leaves it at the gas-exchange surface." },
+            { q: "Which structures are labelled beside the lungs in the respiratory-system diagram?", options: ["Ribs", "Renal pyramids", "Ureters", "Vocal cords"], a: 0, why: "The diagram labels ribs around the lungs, along with the airways and gas-exchange structures." },
+            { q: "How do breathing, blood circulation and cellular respiration work together?", options: ["Breathing brings in oxygen, blood carries it to cells, and cells use it with glucose to release energy", "Breathing carries glucose to cells and the kidneys make energy", "The lungs digest food and the blood removes all oxygen", "The diaphragm filters blood before it reaches the brain"], a: 0, why: "The notes connect air intake, oxygen transport by blood and energy release from glucose in cells." },
+            { q: "Which structure is labelled below the lungs and helps change chest volume during breathing?", options: ["Diaphragm", "Renal pelvis", "Epiglottis", "Ureter"], a: 0, why: "The respiratory-system diagram labels the diaphragm beneath the lungs." }
+          ]
+        }
+      }
+    };
+
+    let activeSystem = "excretory";
+    let activeLevel = "eso";
+    let activeActivity = "label";
+    let score = 0;
+    const scoredDiagrams = new Set();
+    const scoredQuestions = new Set();
+    let selectedTerm = null;
+    let assignments = {};
+    let labelChecked = false;
+    let questionIndex = 0;
+    let selectedAnswer = null;
+    let answered = false;
+
+    const panel = document.getElementById("activity-panel");
+    const scoreEl = document.getElementById("score");
+    const systemButtons = [...document.querySelectorAll(".system-button")];
+    const levelButtons = [...document.querySelectorAll(".level-button")];
+    const activityButtons = [...document.querySelectorAll(".activity-tab")];
+
+    function updateTopic() {
+      const system = systems[activeSystem];
+      document.getElementById("topic-card").dataset.system = activeSystem;
+      document.getElementById("topic-eyebrow").textContent = `Body system ${system.number}`;
+      document.getElementById("topic-title").textContent = system.title;
+      document.getElementById("topic-description").textContent = system.levelDescriptions?.[activeLevel] || system.description;
+      document.getElementById("topic-number").textContent = system.number;
+      systemButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.system === activeSystem)));
+      levelButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.level === activeLevel)));
+      activityButtons.forEach(button => button.setAttribute("aria-selected", String(button.dataset.activity === activeActivity)));
+    }
+
+    function renderLabelActivity() {
+      const system = systems[activeSystem];
+      const labelSpec = system.labelLevels?.[activeLevel];
+      const terms = labelSpec?.terms || system.terms;
+      const slots = labelSpec?.slots || system.slots;
+      const chosen = selectedTerm ? `Selected: ${selectedTerm}. Now choose a numbered callout.` : "Choose a term, then select the matching numbered callout.";
+      panel.innerHTML = `
+        <div class="activity-heading"><div><h3>Label the diagram</h3><p>${chosen}</p></div><span class="step-tag">${activeLevel === "eso" ? "4th ESO" : "Bachillerato"} · Diagram challenge</span></div>
+        <div class="diagram-layout">
+          <div class="diagram-card">${system.diagram}</div>
+          <aside class="label-side" aria-label="Diagram labels">
+            <h4>Choose a label</h4>
+            <p class="hint">Tap a label below, then tap the number on the illustration where it belongs.</p>
+            <div class="label-bank">${terms.map(term => `<button class="term-chip" type="button" data-term="${term}" aria-pressed="${selectedTerm === term}">${term}</button>`).join("")}</div>
+            <div class="assignment-list" aria-label="Your current labels">${slots.map(slot => `<div class="assignment-row"><span class="number-dot">${slot.number}</span><span>Callout ${slot.number}: <strong>${assignments[slot.id] || "Choose a label"}</strong></span></div>`).join("")}</div>
+          </aside>
+        </div>
+        <div class="diagram-actions"><div class="status ${labelChecked ? (isDiagramCorrect() ? "success" : "error") : ""}" id="label-status" aria-live="polite">${labelChecked ? (isDiagramCorrect() ? "Excellent work! Every part is in the right place." : "Some labels need another look. Change them and check again.") : ""}</div><div class="button-row"><button class="secondary" id="clear-labels" type="button">Clear labels</button><button class="primary" id="check-labels" type="button">Check labels</button></div></div>`;
+
+      panel.querySelectorAll(".term-chip").forEach(button => button.addEventListener("click", () => {
+        selectedTerm = button.dataset.term;
+        renderActivity();
+      }));
+      if (activeSystem === "respiratory" && activeLevel === "eso") {
+        const advancedTarget = panel.querySelector('[data-slot="alveoli"]');
+        if (advancedTarget) advancedTarget.style.display = "none";
+        panel.querySelector(".diagram-card svg")?.setAttribute("aria-label", "Illustration of the respiratory system with four numbered callouts");
+      }
+      panel.querySelectorAll(".diagram-target").forEach(target => {
+        const place = () => {
+          const slot = target.dataset.slot;
+          if (!selectedTerm) {
+            const status = document.getElementById("label-status");
+            status.textContent = "Choose a label first, then select a callout.";
+            status.className = "status error";
+            return;
+          }
+          assignments[slot] = selectedTerm;
+          selectedTerm = null;
+          labelChecked = false;
+          renderActivity();
+        };
+        target.addEventListener("click", place);
+        target.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); place(); } });
+      });
+      document.getElementById("clear-labels").addEventListener("click", () => {
+        assignments = {}; selectedTerm = null; labelChecked = false; renderActivity();
+      });
+      document.getElementById("check-labels").addEventListener("click", () => {
+        if (slots.some(slot => !assignments[slot.id])) {
+          const status = document.getElementById("label-status");
+          status.textContent = "Place a label on every callout before checking.";
+          status.className = "status error";
+          return;
+        }
+        labelChecked = true;
+        const complete = isDiagramCorrect();
+        const diagramKey = `${activeSystem}-${activeLevel}`;
+        if (complete && !scoredDiagrams.has(diagramKey)) {
+          score += 1;
+          scoredDiagrams.add(diagramKey);
+        }
+        renderActivity();
+      });
+      if (labelChecked) {
+        slots.forEach(slot => {
+          const target = panel.querySelector(`[data-slot="${slot.id}"]`);
+          target?.classList.add(assignments[slot.id] === slot.label ? "correct" : "incorrect");
+        });
+      }
+    }
+
+    function isDiagramCorrect() {
+      const system = systems[activeSystem];
+      const slots = system.labelLevels?.[activeLevel]?.slots || system.slots;
+      return slots.every(slot => assignments[slot.id] === slot.label);
+    }
+
+    function renderQuestionActivity(kind) {
+      const system = systems[activeSystem];
+      const questions = [
+        ...(system[kind] || []),
+        ...(system.sourceReview?.[kind] || []),
+        ...(activeLevel === "bach" ? (system.levels?.bach?.[kind] || []) : [])
+      ];
+      const item = questions[questionIndex % questions.length];
+      const options = kind === "tf" ? ["True", "False"] : item.options;
+      const correct = selectedAnswer === (kind === "tf" ? (item.a ? 0 : 1) : item.a);
+      const optionsHTML = options.map((option, index) => {
+        let stateClass = "";
+        if (answered) {
+          if (index === (kind === "tf" ? (item.a ? 0 : 1) : item.a)) stateClass = "correct-answer";
+          else if (index === selectedAnswer) stateClass = "wrong-answer";
+        }
+        return `<button class="answer-option ${stateClass}" type="button" data-answer="${index}" aria-pressed="${selectedAnswer === index}" ${answered ? "disabled" : ""}><span class="option-letter">${kind === "tf" ? (index === 0 ? "✓" : "×") : String.fromCharCode(65 + index)}</span><span>${option}</span></button>`;
+      }).join("");
+      const heading = kind === "tf" ? "True or false?" : "Choose the best answer";
+      const intro = (kind === "tf" ? "Read the statement and decide whether it is true or false." : "Pick one answer from the four options.") + (system.sourceReview ? " This set also reviews the topics in your course notes." : "");
+      const explanation = answered ? `<div class="explanation ${correct ? "good" : "try"}" aria-live="polite">${correct ? "Correct! " : "Not quite. "}${item.why}</div>` : `<div class="explanation" aria-live="polite">${selectedAnswer === null ? "Select an answer to continue." : "Ready when you are."}</div>`;
+      panel.innerHTML = `
+        <div class="activity-heading"><div><h3>${heading}</h3><p>${intro}</p></div><span class="step-tag">${activeLevel === "eso" ? "4th ESO" : "Bachillerato"} · ${kind === "tf" ? "Quick check" : "Knowledge quiz"}</span></div>
+        <div class="question-card">
+          <div class="question-meta"><span>QUESTION ${questionIndex + 1} OF ${questions.length}</span><span>${system.title.toUpperCase()}</span></div>
+          <div class="progress-track" aria-hidden="true"><div class="progress-fill" style="width:${((questionIndex + 1) / questions.length) * 100}%"></div></div>
+          <p class="question-text">${item.q}</p>
+          <div class="answer-options">${optionsHTML}</div>
+          <div class="question-footer">${explanation}<button class="primary" id="question-action" type="button" ${!answered && selectedAnswer === null ? "disabled" : ""}>${answered ? "Next question →" : "Check answer"}</button></div>
+        </div>`;
+      panel.querySelectorAll(".answer-option").forEach(button => button.addEventListener("click", () => {
+        if (answered) return;
+        selectedAnswer = Number(button.dataset.answer);
+        renderActivity();
+      }));
+      document.getElementById("question-action").addEventListener("click", () => {
+        if (!answered) {
+          if (selectedAnswer === null) return;
+          answered = true;
+          const questionKey = `${activeSystem}-${activeLevel}-${activeActivity}-${questionIndex}`;
+          if (correct && !scoredQuestions.has(questionKey)) {
+            score += 1;
+            scoredQuestions.add(questionKey);
+          }
+        } else {
+          questionIndex = (questionIndex + 1) % questions.length;
+          selectedAnswer = null;
+          answered = false;
+        }
+        renderActivity();
+      });
+    }
+
+    function renderActivity() {
+      updateTopic();
+      scoreEl.textContent = String(score);
+      if (activeActivity === "label") renderLabelActivity();
+      else renderQuestionActivity(activeActivity);
+    }
+
+    systemButtons.forEach(button => button.addEventListener("click", () => {
+      activeSystem = button.dataset.system;
+      selectedTerm = null; assignments = {}; labelChecked = false; questionIndex = 0; selectedAnswer = null; answered = false;
+      renderActivity();
+    }));
+    activityButtons.forEach(button => button.addEventListener("click", () => {
+      activeActivity = button.dataset.activity;
+      selectedTerm = null; questionIndex = 0; selectedAnswer = null; answered = false;
+      renderActivity();
+    }));
+    levelButtons.forEach(button => button.addEventListener("click", () => {
+      activeLevel = button.dataset.level;
+      selectedTerm = null; assignments = {}; labelChecked = false; questionIndex = 0; selectedAnswer = null; answered = false;
+      renderActivity();
+    }));
+    renderActivity();
+  </script>
+</body>
+</html>
